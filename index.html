@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas!</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #13294b, #060b16 75%);
+      color: #fff;
+      font-family: "Noto Sans Lao", system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .tree {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      filter: drop-shadow(0 0 22px rgba(46, 204, 113, 0.35));
+    }
+
+    .star {
+      font-size: 46px;
+      color: #ffd43b;
+      animation: pulse 1.4s infinite alternate;
+      text-shadow: 0 0 18px #ffd43b;
+      margin-bottom: -6px;
+    }
+
+    .layer {
+      width: 0;
+      height: 0;
+      border-left: solid transparent;
+      border-right: solid transparent;
+      border-bottom: solid #1b8a4b;
+      position: relative;
+      animation: sway 3.5s ease-in-out infinite;
+    }
+
+    .layer-1 { border-left-width: 55px; border-right-width: 55px; border-bottom-width: 75px; }
+    .layer-2 { border-left-width: 85px; border-right-width: 85px; border-bottom-width: 100px; margin-top: -28px; animation-delay: 0.2s; }
+    .layer-3 { border-left-width: 118px; border-right-width: 118px; border-bottom-width: 125px; margin-top: -34px; animation-delay: 0.4s; }
+
+    .trunk {
+      width: 44px;
+      height: 54px;
+      background: #6d3b1e;
+      border-radius: 0 0 8px 8px;
+      box-shadow: inset 0 6px 10px rgba(0,0,0,0.35);
+    }
+
+    .light {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      animation: blink 1.1s infinite alternate;
+    }
+
+    .greeting {
+      margin-top: 22px;
+      font-size: clamp(1.5rem, 4vw, 2.3rem);
+      font-weight: 700;
+      color: #ffe066;
+      text-shadow: 0 0 14px rgba(255, 224, 102, 0.6);
+    }
+
+    .sub {
+      margin-top: 8px;
+      color: #dbeafe;
+      font-size: 1rem;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(0.95) rotate(-5deg); }
+      to   { transform: scale(1.15) rotate(5deg); }
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: rotate(-1deg); }
+      50%      { transform: rotate(1deg); }
+    }
+
+    @keyframes blink {
+      0%   { opacity: 0.25; transform: scale(0.8); }
+      100% { opacity: 1;    transform: scale(1.25); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow"></canvas>
+
+  <div class="card">
+    <div class="tree" id="tree">
+      <div class="star">★</div>
+      <div class="layer layer-1"></div>
+      <div class="layer layer-2"></div>
+      <div class="layer layer-3"></div>
+      <div class="trunk"></div>
+    </div>
+    <div class="greeting">ສຸກສັນວັນຄຣິສມາດ 🎄</div>
+    <div class="sub">ຂໍໃຫ້ໝູ່ມີຄວາມສຸກ, ສຸຂະພາບແຂງແຮງ ແລະ ສົມຫວັງທຸກຢ່າງ!</div>
+  </div>
+
+  <script>
+    // ຕິດໄຟກະພິບໃສ່ຕົ້ນຄຣິສມາດ
+    const colors = ['#ff4d6d', '#ffd43b', '#4dabf7', '#ff922b', '#ffffff'];
+    const lightsData = [
+      { layer: '.layer-1', left: '-18px', top: '38px' },
+      { layer: '.layer-1', left: '14px',  top: '52px' },
+      { layer: '.layer-2', left: '-38px', top: '48px' },
+      { layer: '.layer-2', left: '0px',   top: '68px' },
+      { layer: '.layer-2', left: '34px',  top: '54px' },
+      { layer: '.layer-3', left: '-62px', top: '60px' },
+      { layer: '.layer-3', left: '-18px', top: '86px' },
+      { layer: '.layer-3', left: '26px',  top: '74px' },
+      { layer: '.layer-3', left: '58px',  top: '96px' },
+    ];
+
+    lightsData.forEach((item, i) => {
+      const parent = document.querySelector(item.layer);
+      const dot = document.createElement('span');
+      dot.className = 'light';
+      dot.style.left = item.left;
+      dot.style.top = item.top;
+      const color = colors[i % colors.length];
+      dot.style.background = color;
+      dot.style.boxShadow = `0 0 12px ${color}`;
+      dot.style.animationDelay = `${(i * 0.18).toFixed(2)}s`;
+      parent.appendChild(dot);
+    });
+
+    // ຫິມະຕົກ
+    const canvas = document.getElementById('snow');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    for (let i = 0; i < 90; i++) {
+      flakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 3 + 1,
+        d: Math.random() * 1.2 + 0.4,
+        drift: Math.random() * 0.8 - 0.4
+      });
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.beginPath();
+      for (const f of flakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+
+      for (const f of flakes) {
+        f.y += f.d;
+        f.x += f.drift + Math.sin(f.y * 0.01) * 0.3;
+        if (f.y > canvas.height) {
+          f.y = -5;
+          f.x = Math.random() * canvas.width;
+        }
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+  </script>
+</body>
+</html>
